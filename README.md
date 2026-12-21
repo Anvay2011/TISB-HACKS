@@ -2,15 +2,88 @@
 >
 > **Result:** 1st place, senior category (₹25,000 prize).
 >
-> **My part:** the hardware: the ESP32 sensor node that sends data to the app (`hardware/sending_data_via_esp.ino`).
+> **My part:** half of the software, and all of the hardware: the ESP32 sensor node that sends data to the app (`hardware/sending_data_via_esp.ino`).
 
-Progress:
+# CrisisNet: fire detection that warns people automatically
 
-- Day 1: idea ready, next.js with custom shadcn/ui theme, inngest for background jobs
-- Day 2: fine tuned computer vision model and tried integrating with app (via WebRTC)
-- Day 3: basic bluesky post testing with media (see test.js), computer vision integration, get sensor data (see `hardware`) and trigger live camera feed
-- Day 4: get static map to upload to bluesky (geoapify), implementation complete, only few final frontend tweaks left
-- Day 5: ai chatbot, final
+CrisisNet watches a space with low-cost sensors and a camera. When it confirms a fire, it posts a public alert with a photo and a map to Bluesky, then answers people's questions under that post using live sensor data.
+
+![Dashboard during the demo: a flame near the sensors trips the temperature threshold, the webcam turns on and the model detects fire](docs/images/dashboard_fire_detected.jpg)
+
+| The hardware | The automatic Bluesky alert | AI reply to a comment |
+|---|---|---|
+| <img src="docs/images/hardware.jpg" width="300" alt="ESP32 with sensors on a breadboard and a webcam, a sensor held near a flame"> | <img src="docs/images/bluesky_alert.jpg" width="260" alt="Bluesky FIRE ALERT post with webcam photo and map"> | <img src="docs/images/bluesky_ai_reply.jpg" width="300" alt="CrisisNet account replying to 'where did this happen?'"> |
+
+<sub>Stills from our demo on 7 February 2026.</sub>
+
+## How it works
+
+```
+ESP32 sensor node ──HTTP every 5 s───► Next.js dashboard ──temperature ≥ 40 °C──► webcam + fire-detection model (Roboflow)
+  DHT11, MQ-2, MQ-135, BNO055                                                            │ fire seen
+                                                                                         ▼
+                              Bluesky post: "FIRE ALERT", webcam photo, map of the area, Google Maps link
+                                                                                         │
+                              AI replies to comments for 10 minutes, using the live sensor readings
+```
+
+1. **Sense.** An ESP32 reads temperature (DHT11), smoke and gas (MQ-2), air quality (MQ-135) and orientation and motion (BNO055 IMU), and sends them to the app over Wi-Fi every 5 seconds (after a 20-second warm-up for the gas sensors).
+2. **Watch.** The dashboard shows the readings live. Once the temperature reaches 40 °C, it switches on the webcam and streams it to a fine-tuned fire-detection model through a Roboflow workflow (WebRTC).
+3. **Alert.** When the model sees fire, the app posts to Bluesky with the webcam frame and a Geoapify map of a 50 km circle around the device's location.
+4. **Answer.** For the next 10 minutes the app checks replies to the alert every 10 seconds and answers each one with a language model (`gpt-oss-120b` on Groq), given the current sensor data and location.
+
+## Hardware
+
+| Part | Measures |
+|---|---|
+| ESP32 | Reads the sensors, posts JSON to `/api/sensors` |
+| DHT11 | Temperature |
+| MQ-2 | Smoke and flammable gas |
+| MQ-135 | Air quality |
+| BNO055 | Orientation, acceleration, gyro, temperature |
+
+Firmware: [`hardware/sending_data_via_esp.ino`](hardware/sending_data_via_esp.ino). Set your Wi-Fi name and password and the dashboard's address (`serverUrl`) before flashing.
+
+## Tech stack
+
+Next.js, React, Tailwind and shadcn/ui · Roboflow Inference SDK (WebRTC stream to a fine-tuned workflow) · Bluesky AT Protocol (`@atproto/api`) · Geoapify static maps · Vercel AI SDK with Groq.
+
+## API
+
+| Route | Purpose |
+|---|---|
+| `POST /api/sensors`, `GET /api/sensors` | Receive and return the latest sensor readings |
+| `POST /api/fire-detection` | Post the alert to Bluesky and start answering replies |
+| `POST /api/bluesky-comments` | Answer new replies to the alert |
+
+## Run it
+
+```bash
+npm install            # or: bun install
+cp .env.example .env   # add your keys (below)
+npm run dev            # http://localhost:3000
+```
+
+| Variable | For |
+|---|---|
+| `NEXT_PUBLIC_ROBOFLOW_API_KEY` | Fire-detection model |
+| `BLUESKY_IDENTIFIER`, `BLUESKY_PASSWORD` | The account that posts alerts (use an app password) |
+| `GEOAPIFY_API_KEY` | Map image |
+| `GROQ_API_KEY` | Reply bot |
+
+## Build log (5 days)
+
+| Day | Work |
+|---|---|
+| 1 | Idea, Next.js app with a custom shadcn/ui theme |
+| 2 | Fine-tuned the fire-detection model and connected it to the app over WebRTC |
+| 3 | Bluesky posts with images, camera integration, ESP32 sensor data, camera turns on from sensor data |
+| 4 | Map image in the alert; feature-complete |
+| 5 | AI reply bot, final polish |
+
+## Team
+
+Team **404_NAME_NOT_FOUND**: Naman Bansal and Anvay Varshney. We split the software between us, and Anvay built the hardware.
 
 ## Licence
 
