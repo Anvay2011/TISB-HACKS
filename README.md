@@ -1,6 +1,6 @@
 > **About this fork.** This is my copy of team 404_NAME_NOT_FOUND's 5-day build for **TISB Hacks 2026**, made with Naman Bansal. The original is [TISBHACKS2026/404_NAME_NOT_FOUND](https://github.com/TISBHACKS2026/404_NAME_NOT_FOUND).
 >
-> **Result:** 1st place, ₹25,000 prize.
+> **Result:** 1st place, senior category (₹25,000 prize).
 >
 > **My part:** the hardware: the ESP32 sensor node that sends data to the app (`hardware/sending_data_via_esp.ino`).
 
