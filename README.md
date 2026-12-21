@@ -12,9 +12,9 @@ CrisisNet watches a space with low-cost sensors and a camera. When it confirms a
 
 | The hardware | The automatic Bluesky alert | AI reply to a comment |
 |---|---|---|
-| <img src="docs/images/hardware.jpg" width="300" alt="ESP32 with sensors on a breadboard and a webcam, a sensor held near a flame"> | <img src="docs/images/bluesky_alert.jpg" width="260" alt="Bluesky FIRE ALERT post with webcam photo and map"> | <img src="docs/images/bluesky_ai_reply.jpg" width="300" alt="CrisisNet account replying to 'where did this happen?'"> |
+| <img src="docs/images/hardware.jpg" width="300" alt="ESP32 and sensors wired on a breadboard"> | <img src="docs/images/bluesky_alert.jpg" width="260" alt="Bluesky FIRE ALERT post with webcam photo and map"> | <img src="docs/images/bluesky_ai_reply.jpg" width="300" alt="CrisisNet account replying to 'where did this happen?'"> |
 
-<sub>Stills from our demo on 7 February 2026.</sub>
+<sub>Stills from our demo videos, 6–7 February 2026.</sub>
 
 ## How it works
 
