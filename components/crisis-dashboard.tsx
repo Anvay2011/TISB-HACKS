@@ -204,10 +204,9 @@ export function CrisisDashboard() {
       setCameraStatus("connecting");
 
       try {
-        const connector = connectors.withApiKey(
-          process.env.NEXT_PUBLIC_ROBOFLOW_API_KEY!,
-          { serverUrl: "https://serverless.roboflow.com" },
-        );
+        const connector = connectors.withProxyUrl("/api/roboflow/webrtc", {
+          turnConfigUrl: "/api/roboflow/turn-config",
+        });
 
         const stream = await streams.useCamera({
           video: { facingMode: "environment" },

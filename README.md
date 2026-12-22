@@ -8,6 +8,8 @@
 
 CrisisNet watches a space with low-cost sensors and a camera. When it confirms a fire, it posts a public alert with a photo and a map to Bluesky, then answers people's questions under that post using live sensor data.
 
+▶️ **[Watch the demo](https://youtu.be/Zll_FC7ZKtM)**
+
 ![Dashboard during the demo: a flame near the sensors trips the temperature threshold, the webcam turns on and the model detects fire](docs/images/dashboard_fire_detected.jpg)
 
 | The hardware | The automatic Bluesky alert | AI reply to a comment |
@@ -53,6 +55,7 @@ Next.js, React, Tailwind and shadcn/ui · Roboflow Inference SDK (WebRTC stream 
 | Route | Purpose |
 |---|---|
 | `POST /api/sensors`, `GET /api/sensors` | Receive and return the latest sensor readings |
+| `POST /api/roboflow/webrtc`, `GET /api/roboflow/turn-config` | Start the fire-detection stream without exposing the key |
 | `POST /api/fire-detection` | Post the alert to Bluesky and start answering replies |
 | `POST /api/bluesky-comments` | Answer new replies to the alert |
 
@@ -66,7 +69,7 @@ npm run dev            # http://localhost:3000
 
 | Variable | For |
 |---|---|
-| `NEXT_PUBLIC_ROBOFLOW_API_KEY` | Fire-detection model |
+| `ROBOFLOW_API_KEY` | Fire-detection model (stays on the server) |
 | `BLUESKY_IDENTIFIER`, `BLUESKY_PASSWORD` | The account that posts alerts (use an app password) |
 | `GEOAPIFY_API_KEY` | Map image |
 | `GROQ_API_KEY` | Reply bot |
