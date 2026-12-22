@@ -11,9 +11,9 @@
 #include "soc/rtc_cntl_reg.h"
 
 // Hotspot config
-const char* ssid = "Testing";
-const char* password = "123456789";
-const char* serverUrl = "http://10.12.65.253:3000/api/sensors";
+const char* ssid = "YOUR_WIFI_NAME";
+const char* password = "YOUR_WIFI_PASSWORD";
+const char* serverUrl = "http://YOUR_COMPUTER_IP:3000/api/sensors";
 
 // Hardware pins
 #define DHT_PIN     4
