@@ -32,7 +32,7 @@ ESP32 sensor node ──HTTP every 5 s───► Next.js dashboard ──tempe
 1. **Sense.** An ESP32 reads temperature (DHT11), smoke and gas (MQ-2), air quality (MQ-135) and orientation and motion (BNO055 IMU), and sends them to the app over Wi-Fi every 5 seconds (after a 20-second warm-up for the gas sensors).
 2. **Watch.** The dashboard shows the readings live. Once the temperature reaches 40 °C, it switches on the webcam and streams it to a fine-tuned fire-detection model through a Roboflow workflow (WebRTC).
 3. **Alert.** When the model sees fire, the app posts to Bluesky with the webcam frame and a Geoapify map of a 50 km circle around the device's location.
-4. **Answer.** For the next 10 minutes the app checks replies to the alert every 10 seconds and answers each one with a language model (`gpt-oss-120b` on Groq), given the current sensor data and location.
+4. **Answer.** For the next 10 minutes the app checks replies to the alert every 5 seconds and answers each one with a language model (`gpt-oss-120b` on Groq), given the current sensor data and location.
 
 ## Hardware
 
@@ -45,6 +45,17 @@ ESP32 sensor node ──HTTP every 5 s───► Next.js dashboard ──tempe
 | BNO055 | Orientation, acceleration, gyro, temperature |
 
 Firmware: [`hardware/sending_data_via_esp.ino`](hardware/sending_data_via_esp.ino). Set your Wi-Fi name and password and the dashboard's address (`serverUrl`) before flashing.
+
+| Sensor | ESP32 pin |
+|---|---|
+| DHT11 data | GPIO 4 |
+| MQ-2 analog out | GPIO 34 |
+| MQ-135 analog out | GPIO 35 |
+| BNO055 SDA / SCL (address 0x28) | GPIO 21 / GPIO 22 |
+
+Arduino libraries: **Adafruit BNO055**, **Adafruit Unified Sensor** and **DHT11** (by Dhruba Saha).
+
+The sketch turns off the ESP32's brownout detector, so a weak supply no longer resets the board but can make it misbehave instead. Power it from a supply that can also run the heaters in the two MQ sensors.
 
 ## Tech stack
 
@@ -73,6 +84,10 @@ npm run dev            # http://localhost:3000
 | `BLUESKY_IDENTIFIER`, `BLUESKY_PASSWORD` | The account that posts alerts (use an app password) |
 | `GEOAPIFY_API_KEY` | Map image |
 | `GROQ_API_KEY` | Reply bot |
+| `NEXT_PUBLIC_BASE_URL` | Optional: where the reply bot reads the sensors (default `http://localhost:3000`) |
+
+- **Fire-detection model:** the workflow `crisisnet-hf-model` belongs to Naman's Roboflow workspace (`namanb`), so your key can't run it. Make your own Roboflow workflow with outputs named `output_image` and `predictions` and a class called `fire`, then put its workspace and workflow names in `app/api/roboflow/webrtc/route.ts` and `components/crisis-dashboard.tsx`.
+- **Port:** keep the app on port 3000. The timer that checks for replies (`lib/bluesky-comments-poller.ts`) always calls `http://localhost:3000`.
 
 ## Build log (5 days)
 
